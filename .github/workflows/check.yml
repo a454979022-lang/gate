@@ -62,7 +62,10 @@ jobs:
 
       - name: Run pipeline
         env:
-          CHECK_WORKER: "https://${{ secrets.DOMAIN }}/check?sstp=vpn:vpn@"
+          # fork 本地定制：本仓库的 Secret DOMAIN 存的是完整检测地址
+          # （https://xxx.workers.dev/check?sstp=vpn:vpn@），直接透传，由 vpngate.py
+          # 的 normalize_worker_base 归一化；上游模板写法会再套一层前缀导致地址拼错。
+          CHECK_WORKER: ${{ secrets.DOMAIN }}
           CHECK_CONCURRENCY: ${{ github.event.inputs.concurrency || '32' }}
           CHECK_TIMEOUT: ${{ github.event.inputs.timeout || '25' }}
           MAX_CHECK_NODES: ${{ github.event.inputs.max_nodes || '0' }}
