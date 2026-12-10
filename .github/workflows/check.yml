@@ -1,13 +1,11 @@
 name: VPN Gate Node Check
 
-# 模板仓库默认不配置定时任务：需要自动更新时，把下面的注释替换成你自己的 cron。
+# 定时任务：本仓库已启用每小时自动检测（上游模板默认关闭，这里是 fork 的本地定制）。
 # 注意：GitHub 调度最小间隔约 5 分钟，但通常会延迟几分钟；仓库连续 60 天无提交会让定时任务自动停用。
-#
-# on:
-#   schedule:
-#     - cron: '*/30 * * * *'
 
 on:
+  schedule:
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       max_nodes:
@@ -69,6 +67,8 @@ jobs:
           CHECK_TIMEOUT: ${{ github.event.inputs.timeout || '25' }}
           MAX_CHECK_NODES: ${{ github.event.inputs.max_nodes || '0' }}
           MIN_SUCCESS_RATIO: '0'
+          # 优选 API（fork 本地定制）：三路运营商优选源，逗号分隔；上游默认留空，不配置则跳过优选。
+          OPTIMAL_API: "https://cf.090227.xyz/ct?ips=6&port=443,https://cf.090227.xyz/cu?port=443,https://cf.090227.xyz/cmcc?ips=8&port=443"
         run: python vpngate.py
 
       - name: Ensure GitHub Pages is enabled
